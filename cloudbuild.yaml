@@ -1,0 +1,19 @@
+# Optional: run the same checks in Cloud Build instead of GitHub Actions.
+# Submit with: gcloud builds submit --config cloudbuild.yaml .
+steps:
+  - id: fmt
+    name: hashicorp/terraform:1.17.2
+    entrypoint: sh
+    args: ["-c", "terraform fmt -check -recursive"]
+  - id: validate
+    name: hashicorp/terraform:1.17.2
+    entrypoint: sh
+    args:
+      - -c
+      - |
+        for d in bootstrap environments/dev environments/test environments/prod; do
+          (cd "$d" && terraform init -backend=false -input=false && terraform validate) || exit 1
+        done
+options:
+  logging: CLOUD_LOGGING_ONLY
+```[cite: 1]

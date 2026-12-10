@@ -1,0 +1,33 @@
+# Environment values. Shared values live in ../common.tfvars.
+state_bucket = "citric-123456789012-tfstate"
+
+project_id = "citric-123456789012"
+
+project_number = "123456789012"
+
+public_cidr     = "10.16.0.0/24"
+private_cidr    = "10.16.4.0/22"
+dr_private_cidr = "10.18.0.0/22"
+
+# Set to false to avoid NAT charges for dev. The private subnet then has no internet egress.
+enable_nat = false
+
+secret_names = ["app-config"]
+
+# Placeholder channel. Replace with a real address to receive alerts.
+notification_emails = {
+  ops = "ops@example.com"
+}
+
+github_repositories = {
+  landing-zone = {
+    repository         = "github_owner_id/gcp-enterprise-landing-zone"
+    github_environment = "dev"
+    deploy             = true
+  }
+}
+
+platform_admin_members = ["user:you@example.com"]
+
+kms_strategy = "google-managed"
+

@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph lite["Lite: one project"]
+    l1["Outputs contract"]
+    l2["environments/dev"]
+  end
+  subgraph ent["Enterprise: organization"]
+    e1["Organization layer"]
+    e2["Environment layers"]
+  end
+  adapter["examples/enterprise-adapter<br/>emits the same Outputs shape"]
+  ent --> adapter --> consumers["Downstream repositories<br/>unchanged"]
+  lite --> consumers

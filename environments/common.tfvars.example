@@ -1,0 +1,14 @@
+# Shared by bootstrap and every environment. Copy to common.tfvars (git-ignored).
+project_id   = "citric-123456789012"
+name_prefix  = "citric-123456789012-org"
+organization = "citric-123456789012-org"
+region       = "africa-south1"
+dr_region    = "europe-west1"
+
+github_owner    = "<your-github-username>"
+github_owner_id = "" # or "<numeric-github-owner-id>"
+
+labels = {
+  owner       = "platform-team"
+  cost_center = "cc-1001"
+}

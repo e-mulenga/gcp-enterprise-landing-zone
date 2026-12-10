@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph project["Project citric-plexus-420414"]
+    subgraph boot["bootstrap (once)"]
+      apis["APIs"]
+      state[("State bucket")]
+      audit["Data Access audit config"]
+    end
+    subgraph env["environments dev, test, prod (same code, own state)"]
+      net["Networking<br/>VPC, subnets, NAT, firewall"]
+      sec["Security<br/>KMS, Secret Manager"]
+      idn["Identity<br/>service accounts, Workload Identity"]
+      shr["Shared services<br/>Artifact Registry, buckets"]
+      mon["Monitoring<br/>sinks, alerts, dashboard"]
+    end
+  end
+  boot --> env
+  gh["GitHub Actions"] -->|OIDC| idn
+  env -->|Outputs| state
+  state -->|remote state| ds["Downstream repositories"]

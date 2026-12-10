@@ -1,0 +1,2 @@
+bucket = "citric-123456789012-tfstate"
+prefix = "gcp-enterprise-landing-zone/test"

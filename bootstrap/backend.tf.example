@@ -1,0 +1,7 @@
+# Copy to backend.tf AFTER the first apply, then run: terraform init -migrate-state
+terraform {
+  backend "gcs" {
+    bucket = "citric-123456789012-tfstate"
+    prefix = "gcp-enterprise-landing-zone/bootstrap"
+  }
+}

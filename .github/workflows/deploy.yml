@@ -1,0 +1,85 @@
+name: deploy
+
+# Manual only. Bootstrap and the first apply are run from your machine, see docs/deployment.md.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy
+        type: choice
+        options: [dev, test, prod]
+        required: true
+      action:
+        description: plan or apply
+        type: choice
+        options: [plan, apply]
+        default: plan
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    name: ${{ inputs.action }} ${{ inputs.environment }}
+    runs-on: ubuntu-24.04
+    # The GitHub environment holds approvals. Add required reviewers to prod.
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Select environment settings
+        id: cfg
+        env:
+          ENV_NAME: ${{ inputs.environment }}
+          WIF_PROVIDERS: ${{ vars.WIF_PROVIDERS }}
+          PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          provider="$(jq -r --arg e "$ENV_NAME" '.[$e]' <<<"$WIF_PROVIDERS")"
+          echo "provider=${provider}" >> "$GITHUB_OUTPUT"
+          echo "sa=sa-tf-${ENV_NAME}@${PROJECT_ID}.iam.gserviceaccount.com" >> "$GITHUB_OUTPUT"
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ steps.cfg.outputs.provider }}
+          service_account: ${{ steps.cfg.outputs.sa }}
+
+      - name: Write configuration
+        env:
+          ENV_NAME: ${{ inputs.environment }}
+          COMMON_TFVARS: ${{ secrets.LZ_COMMON_TFVARS }}
+          ENV_TFVARS_DEV: ${{ secrets.LZ_DEV_TFVARS }}
+          ENV_TFVARS_TEST: ${{ secrets.LZ_TEST_TFVARS }}
+          ENV_TFVARS_PROD: ${{ secrets.LZ_PROD_TFVARS }}
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          case "$ENV_NAME" in
+            dev) env_tfvars="$ENV_TFVARS_DEV" ;;
+            test) env_tfvars="$ENV_TFVARS_TEST" ;;
+            prod) env_tfvars="$ENV_TFVARS_PROD" ;;
+            *) echo "unknown environment" >&2; exit 1 ;;
+          esac
+          printf '%s\n' "$COMMON_TFVARS" > environments/common.tfvars
+          printf '%s\n' "$env_tfvars" > "environments/${ENV_NAME}/terraform.tfvars"
+          printf 'bucket = "%s"\nprefix = "gcp-enterprise-landing-zone/%s"\n' "$STATE_BUCKET" "$ENV_NAME" > "environments/${ENV_NAME}/backend.hcl"
+
+      - run: terraform init -input=false -backend-config=backend.hcl
+        working-directory: environments/${{ inputs.environment }}
+
+      - run: terraform plan -input=false -var-file=../common.tfvars -var-file=terraform.tfvars -out=tfplan
+        working-directory: environments/${{ inputs.environment }}
+
+      - if: inputs.action == 'apply'
+        run: terraform apply -input=false tfplan
+        working-directory: environments/${{ inputs.environment }}
+```[cite: 3]

@@ -1,0 +1,11 @@
+flowchart LR
+  net(["Internet"])
+  subgraph vpc["VPC citric-123456789012-org-dev-vpc (global routing)"]
+    pub["Public subnet<br/>10.16.0.0/24"]
+    priv["Private subnet<br/>10.16.4.0/22"]
+    dr["DR private subnet<br/>10.18.0.0/22<br/>europe-west1"]
+  end
+  net -->|tag public-web, 443| pub
+  iap["Identity-Aware Proxy"] -->|22, 3389| priv
+  priv --> nat["Cloud NAT<br/>private subnet only"] --> net
+  priv -->|Private Google Access| apis["Google APIs"]

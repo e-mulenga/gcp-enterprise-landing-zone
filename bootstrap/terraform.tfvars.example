@@ -1,0 +1,14 @@
+project_id = "citric-123456789012"
+region     = "africa-south1"
+state_bucket_name    = "citric-123456789012-tfstate"
+state_bucket_location = "state_bucket_location"
+
+# Add downstream repository service accounts here later.
+state_reader_members = []
+
+labels = {
+  owner       = "citric-123456789012-org"
+  cost_center = "cc-1001"
+}
+
+kms_strategy = "google-managed"
