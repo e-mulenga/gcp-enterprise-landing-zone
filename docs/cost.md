@@ -15,12 +15,4 @@ Prices change. Check the Google Cloud pricing pages and the billing console befo
 
 Set a budget alert on the project in the billing console before the first apply. A budget is not managed here because creating one needs a billing account role that a project owner may not have.
 
-
-## 👤 Author
-
-**Emmanuel Mulenga** — Multi-Cloud Engineer
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-emmanuel--mulenga-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/emmanuel-mulenga)
-[![GitHub](https://img.shields.io/badge/GitHub-e--mulenga-181717?logo=github&logoColor=white)](https://github.com/github_owner_id)
-
 ---

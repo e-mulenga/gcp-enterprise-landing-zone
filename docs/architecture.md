@@ -61,12 +61,4 @@ GitHub Actions authenticates with Workload Identity Federation, so no keys exist
 - Audit sinks filter on resource names. Events whose resource name does not contain the environment name are not routed.
 - Confirm that `africa-south1` supports log buckets before the first apply. If not, set `log_bucket_location`.
 
-
-## 👤 Author
-
-**Emmanuel Mulenga** — Multi-Cloud Engineer
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-emmanuel--mulenga-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/emmanuel-mulenga)
-[![GitHub](https://img.shields.io/badge/GitHub-e--mulenga-181717?logo=github&logoColor=white)](https://github.com/github_owner_id)
-
 ---

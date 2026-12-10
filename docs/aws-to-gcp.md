@@ -19,12 +19,4 @@
 | CloudWatch Logs and Alarms | Cloud Logging and Monitoring | Log-based alerts match log entries directly. |
 | Terraform S3 backend with DynamoDB lock | Terraform GCS backend | Locking is built in, no lock table. |
 
-
-## 👤 Author
-
-**Emmanuel Mulenga** — Multi-Cloud Engineer
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-emmanuel--mulenga-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/emmanuel-mulenga)
-[![GitHub](https://img.shields.io/badge/GitHub-e--mulenga-181717?logo=github&logoColor=white)](https://github.com/github_owner_id)
-
 ---
