@@ -1,4 +1,4 @@
-# GCP Landing Zone Lite
+# GCP Enterprise Landing Zone
 
 A Terraform landing zone for a **single existing Google Cloud project**. It needs no organization, Cloud Identity, Workspace, folders or organization policies, so it works with a personal account and stays close to free-tier cost.
 

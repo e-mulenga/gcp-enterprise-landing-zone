@@ -17,6 +17,6 @@
 | S3 | Cloud Storage | Uniform bucket-level access replaces ACLs. |
 | CloudTrail | Cloud Audit Logs | Admin Activity is on. Data Access logs must be enabled. |
 | CloudWatch Logs and Alarms | Cloud Logging and Monitoring | Log-based alerts match log entries directly. |
-| Terraform S3 backend with DynamoDB lock | Terraform GCS backend | Locking is built in, no lock table. |
+| Terraform S3 backend | Terraform GCS backend | Locking is built in, no lock table. |
 
 ---
