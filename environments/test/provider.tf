@@ -11,8 +11,6 @@ terraform {
       version = "~> 8.12"
     }
   }
-
-  backend "gcs" {}
 }
 
 provider "google" {

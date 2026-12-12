@@ -11,12 +11,25 @@ data "terraform_remote_state" "organization" {
   }
 }
 
+# ---------------------------------------------------------
+# Bootstrap Foundation
+# ---------------------------------------------------------
+
+data "terraform_remote_state" "bootstrap" {
+  backend = "gcs"
+
+  config = {
+    bucket = var.state_bucket
+    prefix = "gcp-enterprise-landing-zone/bootstrap"
+  }
+}
+
 locals {
   organization = one(data.terraform_remote_state.organization[*].outputs.organization)
 
   project_id         = local.organization == null ? var.project_id : local.organization.projects["test"].id
   project_number     = local.organization == null ? var.project_number : local.organization.projects["test"].number
-  audit_log_services = local.organization == null ? var.audit_log_services : local.organization.governance.audit_log_services
+  audit_log_services = (local.organization == null ? data.terraform_remote_state.bootstrap.outputs.foundation.audit_log_services : local.organization.governance.audit_log_services)
 
   governance = local.organization == null ? null : {
     organization_id          = local.organization.organization_id
