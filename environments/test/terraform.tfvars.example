@@ -1,11 +1,16 @@
 # Environment values. Shared values live in ../common.tfvars.
-state_bucket = "citric-plexus-420414-tfstate"
+state_bucket = "citric-123456789012-tfstate"
+
+# true deploys into the project created by the organization layer.
+# false deploys into project_id from common.tfvars (single project mode) and needs project_number.
+use_organization = true
+# project_number = "123456789012"
 
 public_cidr     = "10.20.0.0/24"
 private_cidr    = "10.20.4.0/22"
 dr_private_cidr = "10.22.0.0/22"
 
-# Set to false to avoid NAT charges for dev. The private subnet then has no internet egress.
+# Set to false to avoid NAT charges for test. The private subnet then has no internet egress.
 enable_nat = false
 
 secret_names = ["app-config"]
@@ -17,7 +22,7 @@ notification_emails = {
 
 github_repositories = {
   landing-zone = {
-    repository         = "citric-123456789012-org/gcp-enterprise-landing-zone"
+    repository         = "<your-github-username>/gcp-enterprise-landing-zone"
     github_environment = "test"
     deploy             = true
   }
@@ -26,4 +31,3 @@ github_repositories = {
 platform_admin_members = ["user:you@example.com"]
 
 kms_strategy = "google-managed"
-

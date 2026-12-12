@@ -189,3 +189,8 @@ resource "google_monitoring_dashboard" "overview" {
     }
   })
 }
+
+moved {
+  from = google_project_iam_member.bucket_writer[0]
+  to   = google_project_iam_member.bucket_writer
+}

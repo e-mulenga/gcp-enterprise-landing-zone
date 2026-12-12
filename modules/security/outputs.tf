@@ -36,17 +36,12 @@ output "cmek_services" {
 }
 
 output "kms" {
-
+  description = "Key details. All values are null when Google-managed keys are used."
   value = {
-
-    strategy = var.kms_strategy
-
-    key_id = local.use_cmek ? google_kms_crypto_key.shared[0].id : null
-
-    key_name = local.use_cmek ? google_kms_crypto_key.platform[0].name : null
-
-    key_ring_id = local.use_cmek ? google_kms_key_ring.this[0].id : null
-
+    strategy      = var.kms_strategy
+    key_id        = local.use_cmek ? google_kms_crypto_key.shared[0].id : null
+    key_name      = local.use_cmek ? google_kms_crypto_key.shared[0].name : null
+    key_ring_id   = local.use_cmek ? google_kms_key_ring.this[0].id : null
     key_self_link = local.use_cmek ? "https://cloudkms.googleapis.com/v1/${google_kms_crypto_key.shared[0].id}" : null
   }
 }

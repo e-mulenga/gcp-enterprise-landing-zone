@@ -93,12 +93,6 @@ variable "public_web_ports" {
   default     = ["443"]
 }
 
-variable "cmek_enabled" {
-  type        = bool
-  description = "Use CMEK. Null means true only in prod."
-  default     = null
-}
-
 variable "secret_names" {
   type        = list(string)
   description = "Secret containers to create."
@@ -157,15 +151,35 @@ variable "log_retention_days" {
 }
 
 variable "kms_strategy" {
-  description = "google-managed or customer-managed"
   type        = string
+  description = "google-managed (dev and test) or customer-managed (prod). Prod must be customer-managed."
 
   validation {
-    condition = contains(
-      ["google-managed", "customer-managed"],
-      var.kms_strategy
-    )
-
+    condition     = contains(["google-managed", "customer-managed"], var.kms_strategy)
     error_message = "kms_strategy must be google-managed or customer-managed."
   }
+
+  validation {
+    condition     = var.environment != "prod" || var.kms_strategy == "customer-managed"
+    error_message = "prod requires customer-managed keys for compliance."
+  }
+}
+
+variable "governance" {
+  type = object({
+    organization_id          = string
+    domain                   = string
+    folder_id                = string
+    groups                   = map(string)
+    policy_mode              = string
+    default_roles_restricted = bool
+    budget_id                = string
+    billing_export_dataset = object({
+      project_id = string
+      dataset_id = string
+      location   = string
+    })
+  })
+  description = "Organization context from the organization layer. Null in single project mode."
+  default     = null
 }

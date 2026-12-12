@@ -1,10 +1,43 @@
+# In organization mode the environment project, its hierarchy and governance come from the
+# organization layer. Otherwise everything deploys into var.project_id.
+data "terraform_remote_state" "organization" {
+  count = var.use_organization ? 1 : 0
+
+  backend = "gcs"
+
+  config = {
+    bucket = var.state_bucket
+    prefix = "gcp-enterprise-landing-zone/organization"
+  }
+}
+
+locals {
+  organization = one(data.terraform_remote_state.organization[*].outputs.organization)
+
+  project_id         = local.organization == null ? var.project_id : local.organization.projects["prod"].id
+  project_number     = local.organization == null ? var.project_number : local.organization.projects["prod"].number
+  audit_log_services = local.organization == null ? var.audit_log_services : local.organization.governance.audit_log_services
+
+  governance = local.organization == null ? null : {
+    organization_id          = local.organization.organization_id
+    domain                   = local.organization.domain
+    folder_id                = local.organization.folders["prod"]
+    groups                   = local.organization.groups
+    policy_mode              = local.organization.governance.policy_mode
+    default_roles_restricted = local.organization.governance.default_roles_restricted
+    budget_id                = local.organization.billing.budget_ids["prod"]
+    billing_export_dataset   = local.organization.billing.export_dataset
+  }
+}
+
 module "landing_zone" {
   source = "../../modules/landing-zone"
 
-  project_id         = data.terraform_remote_state.bootstrap.outputs.foundation.project_id
-  project_number     = data.terraform_remote_state.bootstrap.outputs.foundation.project_number
-  state_bucket       = data.terraform_remote_state.bootstrap.outputs.foundation.state_bucket
-  audit_log_services = data.terraform_remote_state.bootstrap.outputs.foundation.audit_log_services
+  project_id         = local.project_id
+  project_number     = local.project_number
+  state_bucket       = var.state_bucket
+  audit_log_services = local.audit_log_services
+  governance         = local.governance
   environment        = "prod"
 
   name_prefix            = var.name_prefix
@@ -17,9 +50,9 @@ module "landing_zone" {
   dr_private_cidr        = var.dr_private_cidr
   enable_nat             = var.enable_nat
   public_web_ports       = var.public_web_ports
-  cmek_enabled           = var.cmek_enabled
   secret_names           = var.secret_names
   key_ring_suffix        = var.key_ring_suffix
+  kms_strategy           = var.kms_strategy
   github_owner           = var.github_owner
   github_owner_id        = var.github_owner_id
   github_repositories    = var.github_repositories

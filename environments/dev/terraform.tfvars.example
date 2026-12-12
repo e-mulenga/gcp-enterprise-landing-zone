@@ -1,9 +1,10 @@
 # Environment values. Shared values live in ../common.tfvars.
 state_bucket = "citric-123456789012-tfstate"
 
-project_id = "citric-123456789012"
-
-project_number = "123456789012"
+# true deploys into the project created by the organization layer.
+# false deploys into project_id from common.tfvars (single project mode) and needs project_number.
+use_organization = true
+# project_number = "123456789012"
 
 public_cidr     = "10.16.0.0/24"
 private_cidr    = "10.16.4.0/22"
@@ -21,7 +22,7 @@ notification_emails = {
 
 github_repositories = {
   landing-zone = {
-    repository         = "github_owner_id/gcp-enterprise-landing-zone"
+    repository         = "<your-github-username>/gcp-enterprise-landing-zone"
     github_environment = "dev"
     deploy             = true
   }
@@ -30,4 +31,3 @@ github_repositories = {
 platform_admin_members = ["user:you@example.com"]
 
 kms_strategy = "google-managed"
-

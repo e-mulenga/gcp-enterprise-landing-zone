@@ -7,10 +7,8 @@ locals {
     platform  = { id = "sa-platform-${var.environment}", display = "Platform engineering (${var.environment})", roles = var.platform_roles }
   }
 
-  normalized_platform_admins = {
-    for k, v in var.platform_admin_members :
-    k => (strcontains(v, ":") ? v : "user:${v}")
-  }
+  # Accept both user:you@example.com and you@example.com.
+  platform_admins = toset([for v in var.platform_admin_members : strcontains(v, ":") ? v : "user:${v}"])
 
   role_bindings = merge([
     for k, sa in local.service_accounts : {
@@ -86,7 +84,7 @@ resource "google_service_account_iam_member" "terraform" {
 }
 
 resource "google_service_account_iam_member" "platform_admins" {
-  for_each = toset(var.platform_admin_members)
+  for_each = local.platform_admins
 
   service_account_id = google_service_account.this["platform"].name
   role               = "roles/iam.serviceAccountTokenCreator"

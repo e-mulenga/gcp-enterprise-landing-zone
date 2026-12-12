@@ -54,6 +54,11 @@ variable "enabled_apis" {
     "sts.googleapis.com",
     "cloudresourcemanager.googleapis.com",
     "serviceusage.googleapis.com",
+    "orgpolicy.googleapis.com",
+    "cloudbilling.googleapis.com",
+    "billingbudgets.googleapis.com",
+    "cloudidentity.googleapis.com",
+    "bigquery.googleapis.com",
   ]
 }
 

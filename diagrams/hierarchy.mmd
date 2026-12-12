@@ -1,0 +1,12 @@
+flowchart TB
+  org["Organization<br/>Cloud Identity Free"]
+  org --> common["Folder common"]
+  org --> dev["Folder dev"]
+  org --> test["Folder test"]
+  org --> prod["Folder prod"]
+  common --> seed["Seed project<br/>state bucket, billing export,<br/>budget alert channels"]
+  dev --> pd["Project prefix-dev"]
+  test --> pt["Project prefix-test"]
+  prod --> pp["Project prefix-prod<br/>CMEK required by policy"]
+  org -.->|policies at organization| all["All projects"]
+  prod -.->|CMEK policies| pp

@@ -19,11 +19,6 @@ variable "labels" {
   default     = {}
 }
 
-variable "cmek_enabled" {
-  type        = bool
-  description = "Use the shared KMS key for Secret Manager, Artifact Registry and Cloud Storage. Prod only by default."
-}
-
 variable "key_rotation_period" {
   type        = string
   description = "Rotation period of the shared key in seconds."
@@ -43,7 +38,8 @@ variable "secret_names" {
 }
 
 variable "kms_strategy" {
-  type = string
+  type        = string
+  description = "google-managed (dev and test) or customer-managed (prod, uses the shared KMS key)."
 
   validation {
     condition = contains(

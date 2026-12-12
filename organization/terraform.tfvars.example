@@ -1,0 +1,45 @@
+# Organization layer. Applied by a person with Organization Administrator, never by the pipeline.
+# Shared values (project_id, name_prefix, organization, region, labels) come from ../environments/common.tfvars.
+
+org_id                = "123456789012"
+billing_account       = "012345-6789AB-CDEF01"
+directory_customer_id = "C0123abcd"
+domain                = "example.com"
+
+# Project IDs are global and cannot be reused after deletion. Add a suffix if the plain name is taken.
+project_id_suffix = ""
+
+# Roll policies out as dry runs first. Check the audit logs, then set false.
+policy_dry_run = true
+
+# Add AWS account IDs and the AWS issuer here only when you use AWS federation.
+allowed_aws_accounts = []
+# allowed_workload_identity_issuers = ["https://token.actions.githubusercontent.com", "https://sts.amazonaws.com"]
+
+# People are added to groups, never to roles. Use real addresses.
+groups = {
+  organization_admins = { description = "Organization and folder administration.", members = ["you@example.com"] }
+  security_admins     = { description = "Organization policy and security review.", members = ["you@example.com"] }
+  network_admins      = { description = "Network administration in the environment folders." }
+  platform_admins     = { description = "Platform engineers who run the landing zone.", members = ["you@example.com"] }
+  billing_admins      = { description = "Billing account administration.", members = ["you@example.com"] }
+  finops_viewers      = { description = "Read access to billing data and budgets." }
+  auditors            = { description = "Read-only access to logs and security settings." }
+}
+
+# Time window in which platform_admins may deploy prod. Remove after the first prod apply.
+prod_deploy_until = null
+
+# Turn on after the groups have members. See docs/security.md.
+restrict_default_org_roles = false
+
+budget_amounts = {
+  dev   = 10
+  test  = 10
+  prod  = 50
+  total = 75
+}
+
+budget_alert_emails = {
+  finops = "finops@example.com"
+}

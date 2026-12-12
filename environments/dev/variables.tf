@@ -1,10 +1,44 @@
+variable "use_organization" {
+  type        = bool
+  description = "Enable Organization-based Landing Zone integration. False deploys into project_id (single project mode)."
+  default     = false
+}
+
 variable "project_id" {
   type        = string
-  description = "Existing project that hosts the landing zone."
+  description = "Single project mode: the project that hosts the landing zone. Organization mode: the seed project, used for provider quota."
 }
 
 variable "project_number" {
-  type = string
+  type        = string
+  description = "Single project mode only: number of project_id. Ignored in organization mode."
+  default     = null
+
+  validation {
+    condition     = var.use_organization || var.project_number != null
+    error_message = "project_number is required when use_organization is false."
+  }
+}
+
+variable "state_bucket" {
+  type        = string
+  description = "Terraform state bucket from bootstrap. Also where the organization state is read from."
+}
+
+variable "audit_log_services" {
+  type        = list(string)
+  description = "Single project mode only: services with Data Access audit logs, from bootstrap. Organization mode reads them from the organization layer."
+  default     = []
+}
+
+variable "kms_strategy" {
+  type        = string
+  description = "google-managed (dev and test) or customer-managed (prod)."
+
+  validation {
+    condition     = contains(["google-managed", "customer-managed"], var.kms_strategy)
+    error_message = "kms_strategy must be google-managed or customer-managed."
+  }
 }
 
 variable "name_prefix" {
@@ -88,12 +122,6 @@ variable "public_web_ports" {
   default     = ["443"]
 }
 
-variable "cmek_enabled" {
-  type        = bool
-  description = "Use CMEK. Null means true only in prod."
-  default     = null
-}
-
 variable "key_ring_suffix" {
   type        = string
   description = "Optional key ring suffix."
@@ -126,28 +154,4 @@ variable "dr_private_cidr" {
   type        = string
   description = "Recovery private subnet range. Null skips it."
   default     = null
-}
-
-variable "state_bucket" {
-  type = string
-}
-
-variable "audit_log_services" {
-  type        = list(string)
-  description = "Services with Data Access audit logs, from bootstrap."
-  default     = []
-}
-
-variable "kms_strategy" {
-  description = "google-managed or customer-managed"
-  type        = string
-
-  validation {
-    condition = contains(
-      ["google-managed", "customer-managed"],
-      var.kms_strategy
-    )
-
-    error_message = "kms_strategy must be google-managed or customer-managed."
-  }
 }

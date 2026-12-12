@@ -1,23 +1,17 @@
 locals {
-  key_ring_name = "${var.name_prefix}-kr${var.key_ring_suffix}"
-  cmek_users    = local.use_cmek ? ["storage", "artifactregistry", "secretmanager"] : []
-
-  use_cmek = var.kms_strategy == "customer-managed"
+  use_cmek   = var.kms_strategy == "customer-managed"
+  cmek_users = local.use_cmek ? ["storage", "artifactregistry", "secretmanager"] : []
+  # Keeps the existing name so deployed environments do not replace their key ring.
+  key_ring = "${var.name_prefix}-shared${var.key_ring_suffix}"
 }
 
-resource "google_kms_key_ring" "platform" {
-
+# Google-managed keys (dev and test) create no key resources.
+# Customer-managed keys (prod, required for compliance) create one key ring and one shared key.
+resource "google_kms_key_ring" "this" {
   count = local.use_cmek ? 1 : 0
 
-  name     = "platform"
-  location = var.region
-}
-# KMS key ring and key are always created so the output contract is stable.
-# Resources use them only when cmek_enabled is true (prod). Dev and test use Google-managed keys.
-resource "google_kms_key_ring" "this" {
-  count    = local.use_cmek ? 1 : 0
-  name     = "${var.name_prefix}-shared"
   project  = var.project_id
+  name     = local.key_ring
   location = var.region
 }
 
@@ -39,16 +33,6 @@ resource "google_kms_crypto_key" "shared" {
 
 data "google_storage_project_service_account" "gcs" {
   project = var.project_id
-}
-
-resource "google_kms_crypto_key" "platform" {
-
-  count = local.use_cmek ? 1 : 0
-
-  name     = "platform-key"
-  key_ring = google_kms_key_ring.platform[0].id
-
-  rotation_period = "7776000s"
 }
 
 resource "google_project_service_identity" "artifact_registry" {
@@ -97,5 +81,24 @@ resource "google_secret_manager_secret" "this" {
         }
       }
     }
+  }
+
+  depends_on = [google_kms_crypto_key_iam_member.service_agents]
+}
+
+# The earlier second key ring and key were unused. Dropping them from state leaves the real resources untouched.
+removed {
+  from = google_kms_crypto_key.platform
+
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = google_kms_key_ring.platform
+
+  lifecycle {
+    destroy = false
   }
 }

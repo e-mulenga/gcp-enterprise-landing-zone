@@ -16,4 +16,3 @@ steps:
         done
 options:
   logging: CLOUD_LOGGING_ONLY
-```[cite: 1]

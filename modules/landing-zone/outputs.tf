@@ -3,7 +3,7 @@ output "Outputs" {
   value = {
     landing_zone = {
       schema_version = "1"
-      tier           = "lite"
+      tier           = var.governance == null ? "lite" : "enterprise"
       project_id     = var.project_id
       project_number = var.project_number
       environment    = var.environment
@@ -83,6 +83,9 @@ output "Outputs" {
       artifact_registry_repository = module.shared_services.artifact_registry_repository
       monitoring_workspace         = module.shared_services.monitoring_workspace
     }
+
+    # Additive section. Null in single project mode.
+    governance = var.governance
 
     artifacts = {
       artifact_registry_repository = module.shared_services.artifact_registry_repository.name

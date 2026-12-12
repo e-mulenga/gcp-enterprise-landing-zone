@@ -1,11 +1,14 @@
 locals {
   name         = "${var.name_prefix}-${var.environment}"
-  cmek_enabled = coalesce(var.cmek_enabled, var.environment == "prod")
+  cmek_enabled = var.kms_strategy == "customer-managed"
 
-  sanitized_cost_center = lower(replace(var.cost_center, " ", "-"))
+  sanitized_cost_center = lower(replace(var.cost_center != "" ? var.cost_center : lookup(var.labels, "cost_center", ""), " ", "-"))
   sanitized_owner       = lower(replace(lookup(var.labels, "owner", ""), " ", "-"))
 
-  labels = merge(var.labels, {
+  # Label values allow lowercase letters, digits, hyphens and underscores only.
+  sanitized_labels = { for k, v in { owner = local.sanitized_owner, cost_center = local.sanitized_cost_center } : k => v if v != "" }
+
+  labels = merge(var.labels, local.sanitized_labels, {
     environment  = var.environment
     organization = var.organization
     managed_by   = "terraform"
