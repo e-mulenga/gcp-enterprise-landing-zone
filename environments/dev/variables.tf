@@ -155,3 +155,21 @@ variable "dr_private_cidr" {
   description = "Recovery private subnet range. Null skips it."
   default     = null
 }
+
+variable "enable_shared_alerts" {
+  type        = bool
+  description = "Shared alert catalogue for workloads (GKE container errors, Cloud NAT drops). Other repositories read it from the outputs and create no alert policies."
+  default     = true
+}
+
+variable "enable_federation_alerts" {
+  type        = bool
+  description = "Alerts for failed token exchanges and denied impersonation (cross-cloud trust federation)."
+  default     = true
+}
+
+variable "federation_sa_prefix" {
+  type        = string
+  description = "Prefix of the service accounts created by the trust federation repository (<prefix>-<role>)."
+  default     = "xc"
+}

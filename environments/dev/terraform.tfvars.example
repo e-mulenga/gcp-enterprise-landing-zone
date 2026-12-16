@@ -6,9 +6,9 @@ state_bucket = "citric-123456789012-tfstate"
 use_organization = true
 # project_number = "123456789012"
 
-public_cidr     = "10.16.0.0/24"
-private_cidr    = "10.16.4.0/22"
-dr_private_cidr = "10.18.0.0/22"
+public_cidr     = "your-public-cidr-range/24"
+private_cidr    = "your-private-cidr-range/22"
+dr_private_cidr = "your-dr-private-cidr-range/22"
 
 # Set to false to avoid NAT charges for dev. The private subnet then has no internet egress.
 enable_nat = false

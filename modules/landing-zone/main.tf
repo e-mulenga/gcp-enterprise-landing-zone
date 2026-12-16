@@ -80,7 +80,11 @@ module "monitoring" {
   log_bucket_id       = module.shared_services.log_bucket_id
   log_bucket_location = coalesce(var.log_bucket_location, var.region)
   archive_bucket_name = module.shared_services.shared_bucket_name
-  nat_enabled         = var.enable_nat
+  nat_enabled         = var.enable_nat || var.enable_shared_alerts
+
+  enable_shared_alerts     = var.enable_shared_alerts
+  enable_federation_alerts = var.enable_federation_alerts
+  federation_sa_prefix     = var.federation_sa_prefix
 }
 
 # The GitHub Actions service account can publish to the shared bucket and read state for downstream repositories.

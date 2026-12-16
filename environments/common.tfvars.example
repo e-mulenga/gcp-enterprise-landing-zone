@@ -12,3 +12,9 @@ labels = {
   owner       = "platform-team"
   cost_center = "cc-1001"
 }
+
+# ---- Shared alert catalogue (docs/ALERT-CATALOGUE.md) ----
+# The Landing Zone creates every alert policy; other repositories read monitoring.alert_catalogue and create none.
+enable_shared_alerts     = true
+enable_federation_alerts = true
+federation_sa_prefix     = "xc"

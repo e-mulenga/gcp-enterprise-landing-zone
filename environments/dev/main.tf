@@ -71,6 +71,11 @@ module "landing_zone" {
   github_repositories    = var.github_repositories
   platform_admin_members = var.platform_admin_members
   notification_emails    = var.notification_emails
-  log_bucket_location    = var.log_bucket_location
-  log_retention_days     = var.log_retention_days
+
+  enable_shared_alerts     = var.enable_shared_alerts
+  enable_federation_alerts = var.enable_federation_alerts
+  federation_sa_prefix     = var.federation_sa_prefix
+  log_bucket_location      = var.log_bucket_location
+  log_retention_days       = var.log_retention_days
+
 }

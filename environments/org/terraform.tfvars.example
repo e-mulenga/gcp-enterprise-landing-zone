@@ -1,0 +1,109 @@
+# Copy to terraform.tfvars (git-ignored).
+domain = "example.com"
+
+# Cloud-only accounts, hardware security keys, excluded from single sign-on.
+break_glass_users = ["bg-admin-1@example.com", "bg-admin-2@example.com"]
+
+groups = {
+  org_admins      = "gcp-organization-admins@example.com"
+  billing_admins  = "gcp-billing-admins@example.com"
+  security_admins = "gcp-security-admins@example.com"
+  network_admins  = "gcp-network-admins@example.com"
+  platform_admins = "gcp-platform-admins@example.com"
+  auditors        = "gcp-auditors@example.com"
+  developers      = "gcp-developers@example.com"
+  break_glass     = "gcp-break-glass@example.com"
+}
+
+# Constraints Google already enforces on new organizations. List what
+# `gcloud org-policies list --organization=ORG_ID` shows and this repository also manages.
+existing_org_policies = [
+  "essentialcontacts.managed.allowedContactDomains",
+  "iam.allowedPolicyMemberDomains",
+  "iam.automaticIamGrantsForDefaultServiceAccounts",
+  "iam.disableServiceAccountKeyUpload",
+  "iam.managed.disableServiceAccountKeyCreation",
+  "storage.uniformBucketLevelAccess",
+]
+
+essential_contacts = {
+  "cloud-security@example.com" = ["SECURITY", "SUSPENSION", "TECHNICAL"]
+  "cloud-billing@example.com"  = ["BILLING"]
+}
+
+jit_entitlements = {
+  org-admin = {
+    scope            = "organization"
+    roles            = ["roles/resourcemanager.organizationAdmin"]
+    eligible_groups  = ["org_admins"]
+    approver_groups  = ["security_admins"]
+    notify_addresses = ["cloud-security@example.com"]
+  }
+  prod-operator = {
+    scope           = "prod"
+    roles           = ["roles/compute.admin", "roles/container.admin"]
+    eligible_groups = ["platform_admins"]
+    approver_groups = ["security_admins"]
+    max_duration    = "14400s"
+  }
+}
+
+# One identity per repository and GitHub environment, so non-production workflows never
+# hold production roles. Each writes only gs://<state bucket>/workloads/<repository>/<environment>/.
+ci_identities = {
+  platform-services = { repository = "gcp-platform-services", github_environment = "prod" }
+  gke-platform      = { repository = "gcp-secure-gke-platform", github_environment = "prod" }
+  gke-nonprod       = { repository = "gcp-secure-gke-platform", github_environment = "nonprod" }
+  devsecops         = { repository = "gcp-devsecops-pipeline", github_environment = "prod" }
+  csoc = {
+    repository         = "gcp-cloud-security-operations-center"
+    github_environment = "prod"
+    organization_roles = ["roles/logging.viewer", "roles/securitycenter.adminViewer"]
+  }
+  event-platform = { repository = "gcp-event-driven-platform", github_environment = "prod" }
+  event-nonprod  = { repository = "gcp-event-driven-platform", github_environment = "nonprod" }
+  dr-platform    = { repository = "gcp-disaster-recovery-platform", github_environment = "prod" }
+  ai-governance  = { repository = "gcp-ai-governance-platform", github_environment = "prod" }
+}
+
+artifact_writers = ["devsecops"]
+artifact_readers = ["gke-platform", "gke-nonprod", "event-platform", "event-nonprod", "ai-governance", "dr-platform"]
+
+hub_network = {
+  address_space = "your-network-range/16"
+  nat_regions   = ["primary"]
+  subnets = {
+    "mgmt-africa-south1" = { region = "africa-south1", cidr = "your-africa-south-range/24" }
+    "mgmt-europe-west1"  = { region = "europe-west1", cidr = "your-europe-west-range/24" }
+  }
+
+  # Hybrid connectivity (HA VPN). Supply the secret as TF_VAR_vpn_shared_secret.
+  # inbound_dns_forwarding = true
+  # onprem_dns = {
+  #   "onprem-corp" = { domain = "corp.example.com.", servers = ["192.168.10.10"] }
+  # }
+  # vpn = {
+  #   region    = "africa-south1"
+  #   peer_asn  = 65010
+  #   peer_ips  = ["203.0.113.10", "203.0.113.11"]
+  #   bgp_peers = [
+  #     { cloud_router_ip = "169.254.10.1", peer_ip = "169.254.10.2" },
+  #     { cloud_router_ip = "169.254.11.1", peer_ip = "169.254.11.2" },
+  #   ]
+  #   # Environment spokes, plus the Cloud DNS forwarding range when on-premises DNS is used.
+  #   advertised_ranges = ["10.16.0.0/14", "10.20.0.0/14", "10.24.0.0/14", "35.199.192.0/19"]
+  # }
+}
+
+alert_emails = {
+  security = "cloud-security@example.com"
+  platform = "cloud-platform@example.com"
+}
+
+# Amounts are in the billing account currency.
+budgets = {
+  organization = { amount = 5000 }
+  production   = { amount = 3000, folders = ["prod"] }
+  nonprod      = { amount = 1000, folders = ["nonprod"] }
+  sandbox      = { amount = 200, folders = ["sandbox"], thresholds = [0.5, 0.9, 1.0] }
+}

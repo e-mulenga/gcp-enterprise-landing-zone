@@ -3,23 +3,53 @@ locals {
   audit_filter             = "logName:\"cloudaudit.googleapis.com\" AND ${local.scope_filter}"
   log_bucket_resource_path = startswith(var.log_bucket_id, "projects/") ? var.log_bucket_id : "projects/${var.project_id}/locations/${var.log_bucket_location}/buckets/${var.log_bucket_id}"
 
-  log_alerts = {
+  platform_log_alerts = {
     kms-key-destroy = {
       display     = "KMS key version scheduled for destruction"
       description = "A key version in this environment was scheduled for destruction."
       filter      = "protoPayload.methodName=\"google.cloud.kms.v1.KeyManagementService.DestroyCryptoKeyVersion\" AND ${local.scope_filter}"
+      scope       = "Cloud KMS key versions of this environment"
     }
     firewall-change = {
       display     = "Firewall rule changed"
       description = "A firewall rule in this environment was created, changed or deleted."
       filter      = "resource.type=\"gce_firewall_rule\" AND protoPayload.methodName:(\"firewalls.insert\" OR \"firewalls.patch\" OR \"firewalls.delete\" OR \"firewalls.update\") AND ${local.scope_filter}"
+      scope       = "Firewall rules of this environment"
     }
     sa-key-created = {
       display     = "Service account key created"
       description = "A service account key was created. Workload Identity Federation should make keys unnecessary."
       filter      = "protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccountKey\" AND protoPayload.resourceName:\"serviceAccounts/sa-\" AND protoPayload.resourceName:\"-${var.environment}@\""
+      scope       = "Landing Zone service accounts of this environment"
     }
   }
+
+  # Shared catalogue: other repositories read these from the Landing Zone outputs and create no alert policies.
+  shared_log_alerts = var.enable_shared_alerts ? {
+    gke-container-errors = {
+      display     = "GKE container errors"
+      description = "A container on a GKE cluster in this project logged an error (severity ERROR or higher). Look at the workload logs of the cluster named in the alert."
+      filter      = "resource.type=\"k8s_container\" AND severity>=ERROR"
+      scope       = "every GKE container in this project"
+    }
+  } : {}
+
+  federation_log_alerts = var.enable_federation_alerts ? {
+    sts-exchange-failed = {
+      display     = "STS token exchange failed"
+      description = "A federated identity failed to exchange its token at the Security Token Service. Check the attribute condition of the pool provider and the caller (AWS role or GitHub ref)."
+      filter      = "protoPayload.serviceName=\"sts.googleapis.com\" AND protoPayload.methodName=\"google.identity.sts.v1.SecurityTokenService.ExchangeToken\" AND protoPayload.status.code>0"
+      scope       = "Workload Identity Federation exchanges in this project"
+    }
+    impersonation-denied = {
+      display     = "Service account impersonation denied"
+      description = "A federated principal tried to impersonate a trust federation service account and was refused. Confirm the workloadIdentityUser binding names the expected AWS role or GitHub ref."
+      filter      = "protoPayload.serviceName=\"iamcredentials.googleapis.com\" AND protoPayload.methodName=\"GenerateAccessToken\" AND protoPayload.resourceName:\"serviceAccounts/${var.federation_sa_prefix}-\" AND protoPayload.status.code>0"
+      scope       = "service accounts named ${var.federation_sa_prefix}-* in this project"
+    }
+  } : {}
+
+  log_alerts = merge(local.platform_log_alerts, local.shared_log_alerts, local.federation_log_alerts)
 }
 
 resource "google_monitoring_notification_channel" "email" {
@@ -58,7 +88,10 @@ resource "google_monitoring_alert_policy" "log_match" {
 
   alert_strategy {
     notification_rate_limit {
-      period = "3600s"
+      period = contains(
+        ["sts-exchange-failed", "impersonation-denied"],
+        each.key
+      ) ? "300s" : "3600s"
     }
   }
 }
@@ -74,7 +107,7 @@ resource "google_monitoring_alert_policy" "nat_dropped" {
   user_labels           = var.labels
 
   documentation {
-    content   = "Cloud NAT dropped outbound packets. Check port allocation and the number of connections."
+    content   = "A Cloud NAT gateway in this project dropped outbound packets. Check port allocation and the number of connections of the gateway named in the alert."
     mime_type = "text/markdown"
   }
 
@@ -82,7 +115,7 @@ resource "google_monitoring_alert_policy" "nat_dropped" {
     display_name = "NAT dropped sent packets"
 
     condition_threshold {
-      filter          = "resource.type=\"nat_gateway\" AND resource.labels.gateway_name=starts_with(\"${var.name_prefix}\") AND metric.type=\"router.googleapis.com/nat/dropped_sent_packets_count\""
+      filter          = "resource.type=\"nat_gateway\" AND metric.type=\"router.googleapis.com/nat/dropped_sent_packets_count\""
       comparison      = "COMPARISON_GT"
       threshold_value = var.nat_dropped_packets_threshold
       duration        = "300s"
@@ -188,9 +221,4 @@ resource "google_monitoring_dashboard" "overview" {
       ]
     }
   })
-}
-
-moved {
-  from = google_project_iam_member.bucket_writer[0]
-  to   = google_project_iam_member.bucket_writer
 }

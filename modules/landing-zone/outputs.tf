@@ -73,6 +73,9 @@ output "Outputs" {
       log_sink_names        = module.monitoring.log_sink_names
       monitoring_alerts     = module.monitoring.monitoring_alerts
       notification_channels = module.monitoring.notification_channels
+      alert_catalogue       = module.monitoring.alert_catalogue
+      alert_inventory       = module.monitoring.alert_inventory
+      federation_sa_prefix  = module.monitoring.federation_sa_prefix
       dashboard_id          = module.monitoring.dashboard_id
     }
 
